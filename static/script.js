@@ -36,6 +36,14 @@ function createCard(clause) {
   }
 
   card.querySelector(".reason").textContent = clause.reason;
+
+  const suggestion = card.querySelector(".suggestion");
+  if (clause.suggestion) {
+    suggestion.querySelector(".suggestion-text").textContent = clause.suggestion;
+  } else {
+    suggestion.remove();
+  }
+
   return card;
 }
 

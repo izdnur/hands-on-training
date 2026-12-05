@@ -2,7 +2,7 @@ import os
 import re
 import textwrap
 from collections import Counter
-from typing import Literal, TypedDict
+from typing import Literal, NamedTuple, TypedDict
 
 from langchain_ollama import ChatOllama
 from langgraph.graph import END, START, StateGraph
@@ -15,7 +15,7 @@ CHUNK_OVERLAP_CHARACTERS = 2_000
 # a prompt that is too large.
 MAX_PASSAGE_CHARACTERS_PER_CLAUSE = 23_000
 MAX_QUOTE_CHARACTERS = 300
-# No model is asked about a missing clause, so its reason is fixed.
+# No model is asked about a missing clause, so its reason and suggestion are fixed.
 NOT_FOUND_REASON = "A missing clause leaves the bank without this protection, so it is rated red."
 SHORTENED_MARK = "…"
 STRAIGHT_QUOTATION_MARKS = str.maketrans("“”‘’", "\"\"''")
@@ -32,16 +32,89 @@ INSIDE_WORD_OR_NUMBER = "|".join(
 )
 NOT_INSIDE_WORD_OR_NUMBER = f"(?!{INSIDE_WORD_OR_NUMBER})"
 
+
+# Suggestions are fixed so that each one is approved before a reviewer sees it. The text for a
+# found clause asks for a check because it is not tailored to the contract's wording.
+class Clause(NamedTuple):
+    description: str
+    missing_suggestion: str
+    found_suggestion: str
+
+
 CLAUSES = {
-    "Facility": "amount, purpose and conditions before the money is drawn",
-    "Interest and margin": "",
-    "Default interest": "",
-    "Repayment schedule and prepayment protection": "",
-    "Security and guarantees": "",
-    "Financial covenants": "such as leverage or interest cover",
-    "Events of default": "such as non-payment, cross default or insolvency",
-    "Assignment or transfer of the loan": "",
-    "Governing law and jurisdiction": "",
+    "Facility": Clause(
+        "amount, purpose and conditions before the money is drawn",
+        "Add a facility clause that states the amount, limits what the money may be used for "
+        "and lists the conditions to be met before it is drawn.",
+        "Check that the clause states a definite amount and purpose, and that no money can be "
+        "drawn until clear conditions are met to the bank's satisfaction. Tighten any wording "
+        "that leaves these open or lets the borrower decide them.",
+    ),
+    "Interest and margin": Clause(
+        "",
+        "Add a clause that sets out the interest rate and margin, how interest is calculated "
+        "and when it must be paid.",
+        "Check that the clause clearly sets out the interest rate and margin, how interest is "
+        "calculated and when it must be paid. Replace anything left open or left to later "
+        "agreement with definite terms that protect the bank's return.",
+    ),
+    "Default interest": Clause(
+        "",
+        "Add a clause that charges a higher rate on any overdue amount from its due date "
+        "until it is paid.",
+        "Check that a higher rate applies to every overdue amount from its due date until it is "
+        "paid in full. Remove or narrow any condition or grace period that delays or reduces "
+        "that higher rate.",
+    ),
+    "Repayment schedule and prepayment protection": Clause(
+        "",
+        "Add fixed repayment dates and amounts, and require notice and payment of the bank's "
+        "break costs or a fee on early repayment.",
+        "Check that the clause sets fixed repayment dates and amounts that repay the loan in "
+        "full by a final date. Tighten any wording that lets repayment slip, or lets the "
+        "borrower repay early without notice and payment of the bank's break costs or a fee.",
+    ),
+    "Security and guarantees": Clause(
+        "",
+        "Require security and guarantees that cover all amounts owed to the bank.",
+        "Check that the security and guarantees cover all amounts owed to the bank and can be "
+        "enforced promptly after a default. Narrow any limit, release or exception that weakens "
+        "the bank's protection.",
+    ),
+    "Financial covenants": Clause(
+        "such as leverage or interest cover",
+        "Add financial covenants, such as maximum leverage and minimum interest cover, with "
+        "set test dates and a duty to report to the bank.",
+        "Check that the covenants, such as maximum leverage and minimum interest cover, have "
+        "definite levels, set test dates and a duty to report to the bank. Tighten any generous "
+        "level, and replace anything left to later agreement or to the borrower with terms the "
+        "bank has set.",
+    ),
+    "Events of default": Clause(
+        "such as non-payment, cross default or insolvency",
+        "Add events of default, including non-payment, cross default and insolvency, that let "
+        "the bank cancel the facility and demand repayment.",
+        "Check that the events include non-payment, cross default and insolvency, and let the "
+        "bank cancel the facility and demand repayment. Shorten any generous grace period, "
+        "lower any high default threshold and narrow any exception that delays the bank's right "
+        "to act.",
+    ),
+    "Assignment or transfer of the loan": Clause(
+        "",
+        "Add a clause that lets the bank assign or transfer the loan freely and stops the "
+        "borrower from transferring its obligations without the bank's consent.",
+        "Check that the bank can assign or transfer the loan freely and that the borrower cannot "
+        "transfer its obligations without the bank's consent. Remove or narrow any condition "
+        "that restricts the bank's right to assign or transfer.",
+    ),
+    "Governing law and jurisdiction": Clause(
+        "",
+        "Add a clause that names the governing law and the courts for disputes, while leaving "
+        "the bank free to sue in other courts.",
+        "Check that the clause names the governing law and the courts for disputes, and leaves "
+        "the bank free to sue in other courts. Tighten any wording that leaves the law or "
+        "courts uncertain, or limits where the bank may bring a claim.",
+    ),
 }
 
 ClauseName = Literal[tuple(CLAUSES)]
@@ -124,6 +197,7 @@ class ClauseResult(TypedDict):
     found: bool
     quote: str | None
     reason: str
+    suggestion: str | None
 
 
 class ReviewState(TypedDict):
@@ -143,7 +217,7 @@ def split_into_chunks(text: str) -> list[str]:
 
 
 def describe_clause(name: str) -> str:
-    description = CLAUSES[name]
+    description = CLAUSES[name].description
     return f"{name} ({description})" if description else name
 
 
@@ -215,7 +289,13 @@ def confirm_quote(quote: str, agreement_text: str) -> str | None:
 
 def rate_clause(name: str, passages: list[str], agreement_text: str) -> ClauseResult:
     if not passages:
-        return {"rating": "red", "found": False, "quote": None, "reason": NOT_FOUND_REASON}
+        return {
+            "rating": "red",
+            "found": False,
+            "quote": None,
+            "reason": NOT_FOUND_REASON,
+            "suggestion": CLAUSES[name].missing_suggestion,
+        }
     # Equal shares stop wording from later in the agreement being dropped.
     share = MAX_PASSAGE_CHARACTERS_PER_CLAUSE // len(passages)
     prompt = RATE_CLAUSE_PROMPT.format(
@@ -228,6 +308,7 @@ def rate_clause(name: str, passages: list[str], agreement_text: str) -> ClauseRe
         "found": True,
         "quote": confirm_quote(answer.quote, agreement_text),
         "reason": answer.reason,
+        "suggestion": None if answer.rating == "green" else CLAUSES[name].found_suggestion,
     }
 
 
