@@ -100,7 +100,7 @@ def build_agreement(text: str) -> AgreementText:
         raise HTTPException(422, UNREADABLE_MESSAGE) from error
 
 
-def run_review(agreement: AgreementText) -> dict[str, str]:
+def run_review(agreement: AgreementText) -> dict[str, object]:
     try:
         return review_agreement(agreement)
     # Ollama, the model output and the graph raise many unrelated exception types.

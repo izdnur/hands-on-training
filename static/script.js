@@ -1,22 +1,54 @@
 const UPLOAD_FAILED_MESSAGE =
   "The upload failed. Check that the app is still running, then try again.";
+const MISSING_CLAUSE_NOTE = "Not found in the agreement.";
+const UNCONFIRMED_QUOTE_NOTE =
+  "No exact quote could be confirmed. Check this clause in the contract.";
+const RATING_LABELS = { green: "Green", amber: "Amber", red: "Red" };
 
 const uploadButtons = document.querySelectorAll("button[data-input]");
 const statusMessage = document.querySelector("#status");
 const resultsSection = document.querySelector("#results");
 const headline = document.querySelector("#headline");
 const summary = document.querySelector("#summary");
+const cardList = document.querySelector("#cards");
+const cardTemplate = document.querySelector("#card-template");
 
 function showStatus(message, isError = false) {
   statusMessage.textContent = message;
   statusMessage.classList.toggle("error", isError);
 }
 
-// Calling this without a review hides the section.
+function createCard(clause) {
+  const card = cardTemplate.content.cloneNode(true);
+  card.querySelector(".card-name").textContent = clause.name;
+  const rating = card.querySelector(".rating");
+  rating.textContent = RATING_LABELS[clause.rating];
+  rating.classList.add(`rating-${clause.rating}`);
+
+  const quote = card.querySelector(".quote");
+  const quoteNote = card.querySelector(".quote-note");
+  if (clause.quote) {
+    quote.textContent = clause.quote;
+    quoteNote.remove();
+  } else {
+    quote.remove();
+    quoteNote.textContent = clause.found ? UNCONFIRMED_QUOTE_NOTE : MISSING_CLAUSE_NOTE;
+  }
+
+  card.querySelector(".reason").textContent = clause.reason;
+  return card;
+}
+
+function showCards(clauses = []) {
+  cardList.replaceChildren(...clauses.map(createCard));
+}
+
+// Calling this without a review hides the section and removes the cards.
 function showResults(review) {
   resultsSection.hidden = !review;
   headline.textContent = review?.headline ?? "";
   summary.textContent = review?.summary ?? "";
+  showCards(review?.clauses);
 }
 
 function setButtonsDisabled(isDisabled) {
