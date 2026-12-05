@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Facility agreement review</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Facility agreement review</h1>
+  </header>
+  <main>
+    <section class="upload">
+      <div class="actions">
+        <button type="button" data-input="pdf-input">Upload PDF</button>
+        <input type="file" id="pdf-input" accept=".pdf,application/pdf" hidden>
+        <button type="button" data-input="word-input">Upload Word document</button>
+        <input type="file" id="word-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      </div>
+      <p class="hint">PDF or Word (.docx), up to 20 MB. Scanned documents are not supported.</p>
+      <p id="status" class="status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
