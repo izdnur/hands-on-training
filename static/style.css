@@ -50,13 +50,28 @@ h1 {
   line-height: 1.25;
 }
 
-.upload {
+.upload,
+.results {
   padding: var(--space-large) var(--space-medium);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-top: 4px solid var(--color-primary);
   border-radius: var(--radius);
   text-align: center;
+}
+
+.results {
+  margin-top: var(--space-large);
+}
+
+.results h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.results p {
+  margin: var(--space-medium) 0 0;
 }
 
 .actions {
@@ -121,7 +136,8 @@ button:disabled {
     padding-top: var(--space-extra-large);
   }
 
-  .upload {
+  .upload,
+  .results {
     padding: var(--space-extra-large) var(--space-large);
   }
 

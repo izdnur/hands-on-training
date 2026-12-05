@@ -3,10 +3,20 @@ const UPLOAD_FAILED_MESSAGE =
 
 const uploadButtons = document.querySelectorAll("button[data-input]");
 const statusMessage = document.querySelector("#status");
+const resultsSection = document.querySelector("#results");
+const headline = document.querySelector("#headline");
+const summary = document.querySelector("#summary");
 
 function showStatus(message, isError = false) {
   statusMessage.textContent = message;
   statusMessage.classList.toggle("error", isError);
+}
+
+// Calling this without a review hides the section.
+function showResults(review) {
+  resultsSection.hidden = !review;
+  headline.textContent = review?.headline ?? "";
+  summary.textContent = review?.summary ?? "";
 }
 
 function setButtonsDisabled(isDisabled) {
@@ -19,7 +29,8 @@ async function uploadAgreement(fileInput) {
   const [file] = fileInput.files;
   if (!file) return;
 
-  showStatus(`Uploading ${file.name}...`);
+  showResults();
+  showStatus(`Reading ${file.name}. Please wait...`);
   setButtonsDisabled(true);
   try {
     const formData = new FormData();
@@ -28,7 +39,8 @@ async function uploadAgreement(fileInput) {
     const result = await response.json();
 
     if (response.ok) {
-      showStatus(`Uploaded ${result.filename}.`);
+      showStatus(`Review of ${result.filename} is complete.`);
+      showResults(result);
     } else if (typeof result.detail === "string") {
       showStatus(result.detail, true);
     } else {
