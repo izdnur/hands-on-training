@@ -1,0 +1,3 @@
+https://uaetechdubai.ae/product/dell-alienware-18-area-51-gaming-laptop-intel-core-ultra-9-275hx-18-wqxga-64gb-ram-4tb-ssd-nvidia-rtx-5080-16gb-win-11-pro/
+
+https://www.amazon.ae/Alienware-18-Area-51-Gaming-Laptop/dp/B0FNRL86WK/ref=pd_lpo_d_sccl_1/704-0090786-0754228?pd_rd_w=eFxSh&content-id=amzn1.sym.afcc38ba-11e4-4128-9d12-5fa33827bc6f&pf_rd_p=afcc38ba-11e4-4128-9d12-5fa33827bc6f&pf_rd_r=VZ9PSJCZDZ2TG86JH5KR&pd_rd_wg=ixQgq&pd_rd_r=0ccfdd89-edcd-4df4-bf30-1f80d1299baa&pd_rd_i=B0FNRL86WK&th=1
