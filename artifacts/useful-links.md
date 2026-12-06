@@ -2,6 +2,8 @@ Repository URL: https://github.com/izdnur/hands-on-training.git
 
 Google Drive URL: https://drive.google.com/file/d/1wLA9tshwIA1UFylakwenIKECO72cPaV0/view?usp=sharing
 
+OneDrive URL: https://cbqdrive-my.sharepoint.com/:f:/g/personal/nizdauov_cbq_com_qa/IgCQell60d24SoG7XKVTTIMPAf4Q3D8TpJZwi2JROIife7c?e=aJli7L
+
 VSCode Download URL: https://code.visualstudio.com
 
 Extensions for VSCode: 
